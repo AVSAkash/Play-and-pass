@@ -1,0 +1,2182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Indian Rummy — Pass & Play</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at top, #17583e, #06110c 65%);
+  color: #f7f2df;
+  font: 15px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 100vh;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app {
+  max-width: 1100px;
+  margin: auto;
+  padding: 12px;
+}
+
+.screen {
+  display: none;
+}
+
+.screen.active {
+  display: block;
+}
+
+/* ---------- SETUP ---------- */
+
+.logo {
+  text-align: center;
+  padding: 20px 0 12px;
+}
+
+.logo h1 {
+  margin: 0;
+  color: #e9c76d;
+  font: 700 clamp(38px, 10vw, 68px) Georgia;
+}
+
+.logo p {
+  margin: 5px;
+  color: #b9c9c0;
+}
+
+.panel,
+.modalbox {
+  background: #0b2117ef;
+  border: 1px solid #3e6955;
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 20px 60px #0008;
+}
+
+.panel {
+  max-width: 720px;
+  margin: auto;
+}
+
+label {
+  display: block;
+  color: #b9c9c0;
+  margin: 12px 0 6px;
+  font-size: 13px;
+}
+
+input,
+select {
+  width: 100%;
+  background: #081a12;
+  color: white;
+  border: 1px solid #456d5a;
+  border-radius: 11px;
+  padding: 12px;
+  outline: none;
+}
+
+.players {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn {
+  border: 1px solid #466e5a;
+  border-radius: 11px;
+  padding: 11px 15px;
+  background: #163d2c;
+  color: white;
+  font-weight: 700;
+}
+
+.primary {
+  background: linear-gradient(135deg, #e9c76d, #b98227);
+  color: #17130a;
+  border: 0;
+}
+
+.danger {
+  background: #75272d;
+}
+
+.full {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.muted {
+  color: #aebfb6;
+}
+
+.tiny {
+  font-size: 12px;
+}
+
+.rules {
+  border-top: 1px solid #315441;
+  margin-top: 17px;
+  padding-top: 14px;
+}
+
+/* ---------- PIN SCREEN ---------- */
+
+.pass {
+  max-width: 500px;
+  margin: 12vh auto;
+  text-align: center;
+}
+
+.lock {
+  font-size: 62px;
+}
+
+.pass h2 {
+  margin: 0;
+}
+
+.pass .name {
+  font-size: 26px;
+  font-weight: 800;
+  color: #e9c76d;
+}
+
+.pin {
+  font-size: 28px;
+  letter-spacing: 12px;
+  text-align: center;
+}
+
+.error {
+  color: #ff858b;
+  min-height: 24px;
+  margin-top: 8px;
+}
+
+/* ---------- GAME ---------- */
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 5px 0 10px;
+}
+
+.turn {
+  color: #e9c76d;
+  font-weight: 800;
+}
+
+.table {
+  background: radial-gradient(ellipse, #0f4a34, #082d20);
+  border: 5px solid #513720;
+  border-radius: 30px;
+  padding: 13px;
+  min-height: 500px;
+  box-shadow: inset 0 0 50px #0008;
+}
+
+.playersbar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: #08251a;
+  border: 1px solid #35634e;
+  font-size: 12px;
+}
+
+.badge.active {
+  outline: 2px solid #e9c76d;
+  color: #e9c76d;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin: 50px 0 35px;
+}
+
+.pile {
+  text-align: center;
+  color: #adbbb4;
+  font-size: 12px;
+}
+
+.card {
+  width: 55px;
+  height: 78px;
+  border-radius: 8px;
+  background: #fffdf4;
+  color: #171717;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 800 22px Georgia;
+  box-shadow: 0 4px 9px #0007;
+  user-select: none;
+}
+
+.card.red {
+  color: #c5202b;
+}
+
+.back {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #1c4777,
+      #1c4777 5px,
+      #eee 5px,
+      #eee 7px
+    );
+  border: 4px solid white;
+  color: transparent;
+}
+
+.handtitle {
+  display: flex;
+  justify-content: space-between;
+}
+
+.hand {
+  display: flex;
+  overflow-x: auto;
+  justify-content: center;
+  padding: 18px 5px 20px;
+  min-height: 110px;
+}
+
+.hand .card {
+  margin-left: -6px;
+  transition: .15s;
+}
+
+.hand .card:first-child {
+  margin-left: 0;
+}
+
+.hand .selected {
+  transform: translateY(-15px);
+  outline: 3px solid #e9c76d;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.actions .btn:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.hint {
+  text-align: center;
+  color: #aebfb6;
+  font-size: 12px;
+  margin: 8px;
+}
+
+/* ---------- MODAL ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: #000c;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 20;
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modalbox {
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+}
+
+.group {
+  padding: 10px;
+  border: 1px solid #345a48;
+  background: #081a12;
+  border-radius: 10px;
+  margin: 7px 0;
+}
+
+.ok {
+  color: #65e39b;
+}
+
+.bad {
+  color: #ff7d85;
+}
+
+.score {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px;
+  border-bottom: 1px solid #294638;
+}
+
+/* ---------- MOBILE ---------- */
+
+@media(max-width:600px) {
+
+  .players {
+    grid-template-columns: 1fr;
+  }
+
+  .table {
+    min-height: 500px;
+    border-radius: 23px;
+  }
+
+  .card {
+    width: 47px;
+    height: 68px;
+    font-size: 19px;
+  }
+
+  .center {
+    margin: 45px 0 28px;
+    gap: 17px;
+  }
+
+  .hand {
+    justify-content: flex-start;
+  }
+
+  .app {
+    padding: 9px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- ================= SETUP ================= -->
+
+<section id="setup" class="screen active">
+
+  <div class="logo">
+    <h1>♠ RUMMY ♠</h1>
+    <p>Indian 13-Card • Pass & Play</p>
+  </div>
+
+  <div class="panel">
+
+    <label>Players</label>
+
+    <select id="count" onchange="names()">
+      <option>2</option>
+      <option>3</option>
+      <option selected>4</option>
+      <option>5</option>
+      <option>6</option>
+    </select>
+
+    <div id="names" class="players"></div>
+
+    <button
+      class="btn primary full"
+      onclick="newGame()">
+      START GAME
+    </button>
+
+    <div class="rules">
+      <b style="color:#e9c76d">
+        Rules used
+      </b>
+
+      <p class="tiny muted">
+        13 cards. Draw one and discard one.
+        A valid declaration needs at least two sequences,
+        including at least one pure sequence.
+        All cards must belong to valid sequences or sets.
+        Printed jokers are wild.
+        Aces may be low or high in sequences.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================= PIN SCREEN ================= -->
+
+<section id="pass" class="screen">
+
+  <div class="pass panel">
+
+    <div class="lock">🔒</div>
+
+    <h2>Pass the phone</h2>
+
+    <div id="passName" class="name"></div>
+
+    <p class="muted">
+      Only this player should enter their PIN.
+    </p>
+
+    <input
+      id="pin"
+      class="pin"
+      maxlength="4"
+      inputmode="numeric"
+      placeholder="••••"
+      onkeydown="if(event.key==='Enter')unlock()"
+    >
+
+    <div id="err" class="error"></div>
+
+    <button
+      class="btn primary full"
+      onclick="unlock()">
+      UNLOCK
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- ================= GAME ================= -->
+
+<section id="game" class="screen">
+
+  <div class="top">
+
+    <div>
+      <div id="turn" class="turn"></div>
+      <div id="round" class="tiny muted"></div>
+    </div>
+
+    <button
+      class="btn"
+      onclick="rules()">
+      Rules
+    </button>
+
+  </div>
+
+
+  <div class="table">
+
+    <div id="bar" class="playersbar"></div>
+
+
+    <!-- PILES -->
+
+    <div class="center">
+
+      <div class="pile">
+
+        <div
+          id="stock"
+          class="card back">
+          🂠
+        </div>
+
+        <div>
+          DRAW
+          <span id="stockN"></span>
+        </div>
+
+      </div>
+
+
+      <div class="pile">
+
+        <div
+          id="discard"
+          class="card">
+          —
+        </div>
+
+        <div>
+          DISCARD
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- HAND -->
+
+    <div class="handtitle">
+
+      <b id="handTitle"></b>
+
+      <span
+        id="sel"
+        class="tiny muted">
+      </span>
+
+    </div>
+
+
+    <div
+      id="hand"
+      class="hand">
+    </div>
+
+
+    <div
+      id="hint"
+      class="hint">
+    </div>
+
+
+    <!-- ACTIONS -->
+
+    <div class="actions">
+
+      <button
+        id="drawStock"
+        class="btn primary"
+        onclick="drawStock()">
+        DRAW DECK
+      </button>
+
+      <button
+        id="drawDiscard"
+        class="btn"
+        onclick="drawDiscard()">
+        DRAW DISCARD
+      </button>
+
+      <button
+        id="discardBtn"
+        class="btn"
+        onclick="discard()">
+        DISCARD SELECTED
+      </button>
+
+      <button
+        id="sortBtn"
+        class="btn"
+        onclick="sortHand()">
+        SORT
+      </button>
+
+      <button
+        id="declareBtn"
+        class="btn danger"
+        onclick="declare()">
+        DECLARE
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ================= MODAL ================= -->
+
+<div id="modal" class="modal">
+
+  <div
+    id="modalbox"
+    class="modalbox">
+  </div>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =====================================================
+   GAME DATA
+===================================================== */
+
+const suits = ['♠', '♥', '♦', '♣'];
+
+const ranks = [
+  'A','2','3','4','5','6','7',
+  '8','9','10','J','Q','K'
+];
+
+let G = null;
+
+let me = 0;
+
+
+/* =====================================================
+   HELPERS
+===================================================== */
+
+const $ = x => document.getElementById(x);
+
+
+function show(x) {
+
+  document
+    .querySelectorAll('.screen')
+    .forEach(s => s.classList.remove('active'));
+
+  $(x).classList.add('active');
+}
+
+
+/* =====================================================
+   PLAYER SETUP
+===================================================== */
+
+function names() {
+
+  let n = +$('count').value;
+
+  let s = '';
+
+  for (let i = 0; i < n; i++) {
+
+    s += `
+      <div>
+
+        <label>
+          Player ${i + 1}
+        </label>
+
+        <input
+          id="n${i}"
+          maxlength="18"
+          value="${i ? '' : 'Player 1'}"
+          placeholder="Player ${i + 1}"
+        >
+
+      </div>
+    `;
+  }
+
+  $('names').innerHTML = s;
+}
+
+names();
+
+
+/* =====================================================
+   LOCAL STORAGE
+===================================================== */
+
+function save() {
+
+  localStorage.setItem(
+    'rummyV2',
+    JSON.stringify(G)
+  );
+}
+
+
+/* =====================================================
+   CARD / DECK
+===================================================== */
+
+function card(s, r, id) {
+
+  return {
+    s,
+    r,
+    id: id || Math.random()
+      .toString(36)
+      .slice(2)
+  };
+}
+
+
+function deck() {
+
+  let d = [];
+
+  let k = 0;
+
+  /*
+    Two standard decks
+  */
+
+  for (let z = 0; z < 2; z++) {
+
+    for (let s of suits) {
+
+      for (let r of ranks) {
+
+        d.push(
+          card(
+            s,
+            r,
+            `${z}-${k++}`
+          )
+        );
+
+      }
+
+    }
+
+  }
+
+
+  /*
+    Four printed jokers
+  */
+
+  for (let i = 0; i < 4; i++) {
+
+    d.push(
+      card(
+        'J',
+        'JOKER',
+        'J' + i
+      )
+    );
+
+  }
+
+  return d;
+}
+
+
+/* =====================================================
+   SHUFFLE
+===================================================== */
+
+function shuffle(a) {
+
+  for (
+    let i = a.length - 1;
+    i > 0;
+    i--
+  ) {
+
+    let j =
+      Math.floor(
+        Math.random() * (i + 1)
+      );
+
+    [a[i], a[j]] =
+      [a[j], a[i]];
+
+  }
+
+  return a;
+}
+
+
+/* =====================================================
+   NEW GAME
+===================================================== */
+
+function newGame() {
+
+  let n = +$('count').value;
+
+  let ps = [];
+
+  for (let i = 0; i < n; i++) {
+
+    ps.push({
+
+      name:
+        ($(`n${i}`).value ||
+        `Player ${i + 1}`)
+        .trim()
+        .slice(0, 18),
+
+      /*
+        Private 4-digit PIN
+      */
+
+      pin:
+        '' +
+        Math.floor(
+          1000 +
+          Math.random() * 9000
+        ),
+
+      hand: [],
+
+      score: 0
+
+    });
+
+  }
+
+
+  G = {
+
+    players: ps,
+
+    deck: shuffle(deck()),
+
+    discard: [],
+
+    turn: 0,
+
+    round: 1,
+
+    drew: false,
+
+    over: false
+
+  };
+
+
+  deal();
+
+  save();
+
+  pass(0);
+}
+
+
+/* =====================================================
+   DEAL 13 CARDS
+===================================================== */
+
+function deal() {
+
+  for (
+    let i = 0;
+    i < G.players.length;
+    i++
+  ) {
+
+    for (let j = 0; j < 13; j++) {
+
+      G.players[i]
+        .hand
+        .push(
+          G.deck.pop()
+        );
+
+    }
+
+  }
+
+
+  G.discard.push(
+    G.deck.pop()
+  );
+}
+
+
+/* =====================================================
+   PASS PHONE
+===================================================== */
+
+function pass(i) {
+
+  me = i;
+
+  $('passName').textContent =
+    G.players[i].name;
+
+  $('pin').value = '';
+
+  $('err').textContent = '';
+
+  show('pass');
+
+  setTimeout(
+    () => $('pin').focus(),
+    100
+  );
+}
+
+
+/* =====================================================
+   UNLOCK
+===================================================== */
+
+function unlock() {
+
+  if (
+    $('pin').value ===
+    G.players[me].pin
+  ) {
+
+    show('game');
+
+    render();
+
+  } else {
+
+    $('err').textContent =
+      'Incorrect PIN.';
+
+  }
+}
+
+
+/* =====================================================
+   CARD DISPLAY
+===================================================== */
+
+function text(c) {
+
+  return c.s === 'J'
+    ? '🃏'
+    : c.r + c.s;
+}
+
+
+function renderCard(el, c) {
+
+  el.className =
+    'card' +
+    (
+      c.s === '♥' ||
+      c.s === '♦'
+        ? ' red'
+        : ''
+    );
+
+  el.textContent =
+    text(c);
+}
+
+
+/* =====================================================
+   RENDER GAME
+===================================================== */
+
+function render() {
+
+  let p =
+    G.players[me];
+
+  let mine =
+    G.turn === me;
+
+
+  $('turn').textContent =
+    mine
+      ? `🎯 ${p.name}'s turn`
+      : `Waiting for ${G.players[G.turn].name}`;
+
+
+  $('round').textContent =
+    `Round ${G.round} • ${G.deck.length} draw cards`;
+
+
+  /*
+    Other players
+  */
+
+  let bar = '';
+
+  G.players.forEach(
+    (x, i) => {
+
+      if (i !== me) {
+
+        bar += `
+          <div
+            class="badge
+            ${i === G.turn ? 'active' : ''}">
+            👤 ${esc(x.name)}
+            · ${x.hand.length}
+          </div>
+        `;
+
+      }
+
+    }
+  );
+
+  $('bar').innerHTML = bar;
+
+
+  /*
+    Hand
+  */
+
+  $('handTitle').textContent =
+    `${p.name}'s cards (${p.hand.length})`;
+
+
+  $('stockN').textContent =
+    `(${G.deck.length})`;
+
+
+  renderCard(
+    $('discard'),
+    G.discard.at(-1)
+  );
+
+
+  let h =
+    $('hand');
+
+  h.innerHTML = '';
+
+
+  p.hand.forEach(
+    (c, i) => {
+
+      let e =
+        document.createElement('div');
+
+      renderCard(e, c);
+
+
+      if (c.sel)
+        e.classList.add('selected');
+
+
+      e.onclick = () => {
+
+        if (
+          mine &&
+          G.drew
+        ) {
+
+          p.hand.forEach(
+            x => x.sel = false
+          );
+
+          c.sel = true;
+
+          render();
+
+        }
+
+      };
+
+
+      h.appendChild(e);
+
+    }
+  );
+
+
+  let selected =
+    p.hand.some(
+      x => x.sel
+    );
+
+
+  $('sel').textContent =
+    selected
+      ? '1 selected'
+      : '';
+
+
+  /*
+    Buttons
+  */
+
+  $('drawStock').disabled =
+    !mine ||
+    G.drew;
+
+
+  $('drawDiscard').disabled =
+    !mine ||
+    G.drew;
+
+
+  $('discardBtn').disabled =
+    !mine ||
+    !G.drew ||
+    !selected;
+
+
+  $('declareBtn').disabled =
+    !mine ||
+    !G.drew;
+
+
+  $('hint').textContent =
+    mine
+      ? (
+        G.drew
+          ? 'Select the card to discard.'
+          : 'Draw from deck or discard pile.'
+      )
+      : 'Cards are hidden. Pass the phone after your turn.';
+}
+
+
+/* =====================================================
+   RECYCLE DISCARD
+===================================================== */
+
+function recycle() {
+
+  if (G.deck.length)
+    return true;
+
+
+  if (G.discard.length <= 1)
+    return false;
+
+
+  /*
+    Keep top discard card.
+  */
+
+  let top =
+    G.discard.pop();
+
+
+  G.deck =
+    shuffle(G.discard);
+
+
+  G.discard =
+    [top];
+
+
+  return true;
+}
+
+
+/* =====================================================
+   DRAW FROM DECK
+===================================================== */
+
+function drawStock() {
+
+  if (
+    G.turn !== me ||
+    G.drew
+  )
+    return;
+
+
+  if (!recycle())
+    return;
+
+
+  let c =
+    G.deck.pop();
+
+
+  if (!c)
+    return;
+
+
+  G.players[me]
+    .hand
+    .push(c);
+
+
+  G.drew = true;
+
+  save();
+
+  render();
+}
+
+
+/* =====================================================
+   DRAW FROM DISCARD
+===================================================== */
+
+function drawDiscard() {
+
+  if (
+    G.turn !== me ||
+    G.drew ||
+    G.discard.length === 0
+  )
+    return;
+
+
+  G.players[me]
+    .hand
+    .push(
+      G.discard.pop()
+    );
+
+
+  G.drew = true;
+
+  save();
+
+  render();
+}
+
+
+/* =====================================================
+   DISCARD
+===================================================== */
+
+function discard() {
+
+  let p =
+    G.players[me];
+
+
+  let i =
+    p.hand.findIndex(
+      c => c.sel
+    );
+
+
+  if (
+    i < 0 ||
+    !G.drew
+  )
+    return;
+
+
+  let c =
+    p.hand.splice(i, 1)[0];
+
+
+  delete c.sel;
+
+
+  G.discard.push(c);
+
+
+  G.drew = false;
+
+
+  /*
+    Next player
+  */
+
+  G.turn =
+    (G.turn + 1) %
+    G.players.length;
+
+
+  save();
+
+
+  /*
+    Hide cards and pass phone
+  */
+
+  pass(G.turn);
+}
+
+
+/* =====================================================
+   SORT
+===================================================== */
+
+function sortHand() {
+
+  G.players[me]
+    .hand
+    .sort(
+      (a, b) => {
+
+        if (a.s !== b.s)
+          return a.s.localeCompare(b.s);
+
+        return rv(a.r) - rv(b.r);
+
+      }
+    );
+
+  save();
+
+  render();
+}
+
+
+/* =====================================================
+   RANK VALUE
+===================================================== */
+
+function rv(r) {
+
+  return ranks.indexOf(r) + 1;
+}
+
+
+function joker(c) {
+
+  return c.s === 'J';
+}
+
+
+function real(a) {
+
+  return a.filter(
+    c => !joker(c)
+  );
+}
+
+
+/* =====================================================
+   SEQUENCE VALIDATION
+===================================================== */
+
+function seq(group) {
+
+  let r =
+    real(group);
+
+  let j =
+    group.length - r.length;
+
+
+  /*
+    Need at least 2 real cards
+  */
+
+  if (r.length < 2)
+    return null;
+
+
+  /*
+    Same suit
+  */
+
+  let s =
+    r[0].s;
+
+
+  if (
+    r.some(
+      c => c.s !== s
+    )
+  )
+    return null;
+
+
+  let vals =
+    r.map(
+      c => rv(c.r)
+    );
+
+
+  /*
+    Ace can be:
+      A-2-3
+      Q-K-A
+  */
+
+  let variants = [
+
+    vals.map(
+      v => v === 1 ? 14 : v
+    ),
+
+    vals
+
+  ];
+
+
+  for (let v of variants) {
+
+    v.sort(
+      (a, b) => a - b
+    );
+
+
+    /*
+      Duplicate ranks invalid
+    */
+
+    if (
+      new Set(v).size !==
+      v.length
+    )
+      continue;
+
+
+    let gaps = 0;
+
+
+    for (
+      let i = 1;
+      i < v.length;
+      i++
+    ) {
+
+      gaps +=
+        v[i] -
+        v[i - 1] -
+        1;
+
+    }
+
+
+    /*
+      Jokers fill gaps
+    */
+
+    if (gaps <= j) {
+
+      return {
+
+        pure: j === 0
+
+      };
+
+    }
+
+  }
+
+
+  return null;
+}
+
+
+/* =====================================================
+   SET VALIDATION
+===================================================== */
+
+function setg(g) {
+
+  let r =
+    real(g);
+
+  let j =
+    g.length - r.length;
+
+
+  if (r.length < 2)
+    return null;
+
+
+  /*
+    Same rank
+  */
+
+  let rank =
+    r[0].r;
+
+
+  if (
+    r.some(
+      c => c.r !== rank
+    )
+  )
+    return null;
+
+
+  /*
+    Different suits
+  */
+
+  if (
+    new Set(
+      r.map(c => c.s)
+    ).size !== r.length
+  )
+    return null;
+
+
+  return {};
+}
+
+
+/* =====================================================
+   COMBINATIONS
+===================================================== */
+
+function combos(
+  a,
+  k,
+  start = 0,
+  p = [],
+  out = []
+) {
+
+  if (p.length === k) {
+
+    out.push(p);
+
+    return out;
+  }
+
+
+  for (
+    let i = start;
+    i <= a.length - (k - p.length);
+    i++
+  ) {
+
+    combos(
+      a,
+      k,
+      i + 1,
+      p.concat(a[i]),
+      out
+    );
+
+  }
+
+
+  return out;
+}
+
+
+/* =====================================================
+   COMPLETE HAND VALIDATION
+===================================================== */
+
+function validate(hand) {
+
+  let n =
+    hand.length;
+
+
+  let memo =
+    new Map();
+
+
+  function go(
+    mask,
+    sq,
+    pure
+  ) {
+
+    /*
+      All cards grouped
+    */
+
+    if (
+      mask ===
+      (1 << n) - 1
+    ) {
+
+      return (
+        sq >= 2 &&
+        pure >= 1
+      )
+        ? []
+        : null;
+
+    }
+
+
+    let key =
+      mask +
+      '|' +
+      sq +
+      '|' +
+      pure;
+
+
+    if (
+      memo.has(key)
+    )
+      return memo.get(key);
+
+
+    /*
+      Remaining cards
+    */
+
+    let rem = [];
+
+
+    for (
+      let i = 0;
+      i < n;
+      i++
+    ) {
+
+      if (
+        !(mask >> i & 1)
+      )
+        rem.push(i);
+
+    }
+
+
+    /*
+      Try groups from larger
+      to smaller
+    */
+
+    for (
+      let k =
+        Math.min(5, rem.length);
+      k >= 3;
+      k--
+    ) {
+
+      for (
+        let ids of
+        combos(rem, k)
+      ) {
+
+        let g =
+          ids.map(
+            i => hand[i]
+          );
+
+
+        let a =
+          seq(g);
+
+
+        let b =
+          setg(g);
+
+
+        let type =
+          a
+            ? 'sequence'
+            : b
+              ? 'set'
+              : null;
+
+
+        if (!type)
+          continue;
+
+
+        let nm =
+          mask;
+
+
+        ids.forEach(
+          i =>
+            nm |=
+            1 << i
+        );
+
+
+        let z =
+          go(
+            nm,
+            sq +
+              (type === 'sequence'
+                ? 1
+                : 0),
+            pure +
+              (a && a.pure
+                ? 1
+                : 0)
+          );
+
+
+        if (z !== null) {
+
+          let ans = [
+
+            {
+              ids,
+              type,
+              pure:
+                !!(
+                  a &&
+                  a.pure
+                )
+            },
+
+            ...z
+
+          ];
+
+
+          memo.set(
+            key,
+            ans
+          );
+
+
+          return ans;
+
+        }
+
+      }
+
+    }
+
+
+    memo.set(
+      key,
+      null
+    );
+
+
+    return null;
+  }
+
+
+  return go(
+    0,
+    0,
+    0
+  );
+}
+
+
+/* =====================================================
+   DECLARE
+===================================================== */
+
+function declare() {
+
+  let p =
+    G.players[me];
+
+
+  let groups =
+    validate(p.hand);
+
+
+  if (groups) {
+
+    win(groups);
+
+  } else {
+
+    popup(`
+
+      <h2>❌ Invalid declaration</h2>
+
+      <p class="bad">
+        You need at least 2 sequences,
+        at least 1 pure sequence,
+        and every card must be part
+        of a valid group.
+      </p>
+
+      <button
+        class="btn full"
+        onclick="closePop()">
+        BACK
+      </button>
+
+    `);
+
+  }
+}
+
+
+/* =====================================================
+   SCORING
+===================================================== */
+
+function scoreHand(hand) {
+
+  let v = 0;
+
+
+  for (let c of hand) {
+
+    /*
+      Joker = 0
+    */
+
+    if (joker(c))
+      continue;
+
+
+    /*
+      Face cards + Ace = 10
+    */
+
+    if (
+      ['A','K','Q','J']
+      .includes(c.r)
+    ) {
+
+      v += 10;
+
+    } else {
+
+      v += Math.min(
+        10,
+        rv(c.r)
+      );
+
+    }
+
+  }
+
+
+  /*
+    Standard maximum penalty
+    */
+
+  return Math.min(
+    80,
+    v
+  );
+}
+
+
+/* =====================================================
+   WIN
+===================================================== */
+
+function win(groups) {
+
+  let winner =
+    G.players[me];
+
+
+  G.over = true;
+
+
+  let html = `
+
+    <h2>
+      🏆 ${esc(winner.name)} WINS!
+    </h2>
+
+    <p class="ok">
+      Valid declaration!
+    </p>
+
+  `;
+
+
+  /*
+    Show winning groups
+  */
+
+  groups.forEach(
+    g => {
+
+      html += `
+
+        <div class="group">
+
+          <b>
+            ${
+              g.pure
+                ? 'Pure Sequence'
+                : g.type === 'sequence'
+                  ? 'Sequence'
+                  : 'Set'
+            }
+          </b>
+
+          <br>
+
+          ${
+            g.ids
+              .map(
+                i =>
+                  text(
+                    winner.hand[i]
+                  )
+              )
+              .join(' ')
+          }
+
+        </div>
+
+      `;
+
+    }
+  );
+
+
+  html += `
+    <h3>Round scores</h3>
+  `;
+
+
+  /*
+    Calculate penalties
+  */
+
+  G.players.forEach(
+    (p, i) => {
+
+      let pts =
+        i === me
+          ? 0
+          : scoreHand(p.hand);
+
+
+      p.score += pts;
+
+
+      html += `
+
+        <div class="score">
+
+          <span>
+            ${esc(p.name)}
+          </span>
+
+          <b>
+            ${pts} penalty
+          </b>
+
+        </div>
+
+      `;
+
+    }
+  );
+
+
+  save();
+
+
+  html += `
+
+    <button
+      class="btn primary full"
+      onclick="nextRound()">
+      NEW ROUND
+    </button>
+
+  `;
+
+
+  popup(html);
+}
+
+
+/* =====================================================
+   NEXT ROUND
+===================================================== */
+
+function nextRound() {
+
+  let old =
+    G.players.map(
+      p => ({
+
+        name: p.name,
+
+        pin: p.pin,
+
+        hand: [],
+
+        score: p.score
+
+      })
+    );
+
+
+  G = {
+
+    players: old,
+
+    deck: shuffle(deck()),
+
+    discard: [],
+
+    turn:
+      (me + 1) %
+      old.length,
+
+    round:
+      G.round + 1,
+
+    drew: false,
+
+    over: false
+
+  };
+
+
+  deal();
+
+  save();
+
+
+  $('modal')
+    .classList
+    .remove('show');
+
+
+  pass(G.turn);
+}
+
+
+/* =====================================================
+   MODAL
+===================================================== */
+
+function popup(html) {
+
+  $('modalbox')
+    .innerHTML = html;
+
+  $('modal')
+    .classList
+    .add('show');
+}
+
+
+function closePop() {
+
+  $('modal')
+    .classList
+    .remove('show');
+
+  render();
+}
+
+
+/* =====================================================
+   RULES
+===================================================== */
+
+function rules() {
+
+  popup(`
+
+    <h2>
+      Indian Rummy
+    </h2>
+
+    <div class="group">
+
+      <b>Pure sequence</b>
+
+      <br>
+
+      3+ consecutive cards
+      of the same suit,
+      without joker substitution.
+
+    </div>
+
+
+    <div class="group">
+
+      <b>Impure sequence</b>
+
+      <br>
+
+      3+ consecutive cards
+      of the same suit where
+      printed jokers fill missing
+      positions.
+
+    </div>
+
+
+    <div class="group">
+
+      <b>Set</b>
+
+      <br>
+
+      3 or 4 cards of the same
+      rank with different suits.
+      Jokers may fill a set.
+
+    </div>
+
+
+    <div class="group">
+
+      <b>Valid declaration</b>
+
+      <br>
+
+      All 13 cards must be grouped,
+      with at least 2 sequences
+      and at least 1 pure sequence.
+
+    </div>
+
+
+    <div class="group">
+
+      <b>Turn</b>
+
+      <br>
+
+      Draw one card, then discard one.
+      You may draw either the closed
+      deck or the open discard pile.
+
+    </div>
+
+
+    <div class="group">
+
+      <b>Scoring</b>
+
+      <br>
+
+      Unmatched cards count at face value.
+      J/Q/K/A = 10.
+      Jokers = 0.
+      Maximum penalty = 80.
+
+    </div>
+
+
+    <button
+      class="btn full"
+      onclick="closePop()">
+      CLOSE
+    </button>
+
+  `);
+}
+
+
+/* =====================================================
+   HTML ESCAPING
+===================================================== */
+
+function esc(s) {
+
+  return String(s)
+    .replace(
+      /[&<>"']/g,
+      m => ({
+
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+
+      }[m])
+    );
+
+}
+
+</script>
+
+</body>
+</html>
